@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan PPKn</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(120deg,#be5d5da4,#f80000);
+}
+
+.container{
+    max-width:700px;
+    margin:30px auto;
+    background:rgba(255, 255, 255, 0.825);
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,.3);
+}
+
+h1{
+    text-align:center;
+}
+
+.status{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:15px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.character{
+    text-align:center;
+    font-size:70px;
+}
+
+#question{
+    font-size:22px;
+    margin:20px 0;
+    text-align:center;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:#1976d2;
+    color:white;
+    font-size:16px;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+#leaderboard{
+    margin-top:20px;
+    border-top:2px solid #ddd;
+    padding-top:15px;
+}
+
+li{
+    margin:5px;
+}
+
+#start{
+    background:green;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🇮🇩 Petualangan Tradisi dan Kebudayaan</h1>
+
+<div class="character">
+🧑‍🎓
+</div>
+
+<div class="status">
+<div>⭐ Skor : <span id="score">0</span></div>
+<div>🏅 Level : <span id="level">1</span></div>
+<div>❤️ Nyawa : <span id="life">3</span></div>
+<div>⏱️ <span id="timer">15</span></div>
+</div>
+
+<button id="start">Mulai Bermain</button>
+
+<h2 id="question"></h2>
+
+<div id="answers"></div>
+
+<h2 id="finish" style="text-align:center; color:#1976d2; margin: 20px 0;"></h2>
+
+<div id="leaderboard">
+<h3>🏆 Leaderboard</h3>
+<ol id="rank"></ol>
+<button id="reset-lb" style="background: #dc3545; margin-top: 10px; padding: 8px; font-size: 14px;">Reset Leaderboard</button>
+</div>
+
+</div>
+
+<script>
+let soal=[
+{
+q:"Tradisi adalah...",
+a:[
+"Kebiasaan sesaat",
+"Pengetahuan, kepercayaan, dan praktik yang diwariskan turun-temurun",
+"Aturan pemerintah",
+"Budaya asing"
+],
+c:1
+},
+{
+q:"Kearifan lokal adalah...",
+a:[
+"Budaya luar negeri",
+"Kebijaksanaan yang tumbuh dalam masyarakat dan selaras dengan alam",
+"Peraturan sekolah",
+"Teknologi modern"
+],
+c:1
+},
+{
+q:"Berikut yang merupakan contoh kearifan lokal adalah...",
+a:[
+"Media sosial",
+"Upacara adat",
+"Permainan online",
+"Iklan televisi"
+],
+c:1
+},
+{
+q:"Salah satu fungsi tradisi adalah...",
+a:[
+"Menghilangkan budaya",
+"Menjadi identitas bangsa",
+"Menghapus adat",
+"Mengurangi persatuan"
+],
+c:1
+},
+{
+q:"Sistem Subak berasal dari daerah...",
+a:[
+"Jawa",
+"Sumatera",
+"Bali",
+"Sulawesi"
+],
+c:2
+},
+{
+q:"Subak diakui UNESCO sebagai...",
+a:[
+"Warisan Budaya Dunia",
+"Taman Nasional",
+"Cagar Alam",
+"Kota Wisata"
+],
+c:0
+},
+{
+q:"Filosofi yang menjadi dasar Sistem Subak adalah...",
+a:[
+"Pancasila",
+"Tri Hita Karana",
+"Bhinneka Tunggal Ika",
+"Sumpah Pemuda"
+],
+c:1
+},
+{
+q:"Salah satu tantangan pelestarian budaya adalah...",
+a:[
+"Globalisasi",
+"Gotong royong",
+"Musyawarah",
+"Pendidikan"
+],
+c:0
+},
+{
+q:"Salah satu cara melestarikan kearifan lokal adalah...",
+a:[
+"Menghapus budaya",
+"Memanfaatkan media digital",
+"Melarang upacara adat",
+"Mengganti bahasa daerah"
+],
+c:1
+},
+{
+q:"Pelestarian tradisi merupakan tanggung jawab...",
+a:[
+"Pemerintah saja",
+"Tokoh adat saja",
+"Seluruh masyarakat",
+"Guru saja"
+],
+c:2
+}
+];
+
+let index=0;
+let skor=0;
+let nyawa=3;
+let level=1;
+let waktu=15;
+let interval;
+
+const question=document.getElementById("question");
+const answers=document.getElementById("answers");
+const startBtn=document.getElementById("start");
+
+function mulai(){
+index=0;
+skor=0;
+nyawa=3;
+level=1;
+
+startBtn.style.display = "none";
+
+document.getElementById("score").innerHTML=skor;
+document.getElementById("life").innerHTML=nyawa;
+document.getElementById("level").innerHTML=level;
+document.getElementById("finish").innerHTML="";
+
+tampil();
+}
+
+function tampil(){
+if(index>=soal.length || nyawa<=0){
+selesai();
+return;
+}
+
+if(index==2) level=2;
+if(index==4) level=3;
+
+document.getElementById("level").innerHTML=level;
+question.innerHTML=soal[index].q;
+answers.innerHTML="";
+
+soal[index].a.forEach((x,i)=>{
+let b=document.createElement("button");
+b.innerHTML=x;
+b.onclick=function(){
+cek(i);
+}
+answers.appendChild(b);
+});
+
+mulaiTimer();
+}
+
+function mulaiTimer(){
+clearInterval(interval);
+waktu=15;
+document.getElementById("timer").innerHTML=waktu;
+
+interval=setInterval(()=>{
+waktu--;
+document.getElementById("timer").innerHTML=waktu;
+
+if(waktu==0){
+clearInterval(interval);
+nyawa--;
+document.getElementById("life").innerHTML=nyawa;
+index++;
+tampil();
+}
+},1000);
+}
+
+function cek(i){
+clearInterval(interval);
+if(i==soal[index].c){
+skor+=10;
+document.getElementById("score").innerHTML=skor;
+}else{
+nyawa--;
+document.getElementById("life").innerHTML=nyawa;
+}
+index++;
+tampil();
+}
+
+function selesai(){
+clearInterval(interval);
+document.getElementById("timer").innerHTML="0";
+
+question.innerHTML="";
+answers.innerHTML="";
+
+document.getElementById("finish").innerHTML=
+"🎉 Permainan Selesai!<br>Skor Akhir Anda : <b>"+skor+"</b>";
+
+startBtn.style.display = "block";
+startBtn.innerHTML = "Main Lagi";
+
+setTimeout(() => {
+    simpanLeaderboard();
+}, 100);
+}
+
+function simpanLeaderboard(){
+let nama=prompt("Masukkan Nama Pemain");
+if(!nama) nama="Pemain";
+
+let data=JSON.parse(localStorage.getItem("ppkn"))||[];
+data.push({
+nama:nama,
+skor:skor
+});
+
+data.sort((a,b)=>b.skor-a.skor);
+data=data.slice(0,5);
+localStorage.setItem("ppkn",JSON.stringify(data));
+
+tampilLeaderboard();
+}
+
+function tampilLeaderboard(){
+let data=JSON.parse(localStorage.getItem("ppkn"))||[];
+let rank=document.getElementById("rank");
+rank.innerHTML="";
+
+data.forEach(x=>{
+let li=document.createElement("li");
+li.innerHTML="<b>"+x.nama+"</b> - "+x.skor+" poin";
+rank.appendChild(li);
+});
+}
+
+// Fungsi Baru: Reset data kuis di localStorage
+function resetLeaderboard() {
+    if (confirm("Apakah Anda yakin ingin menghapus semua data leaderboard?")) {
+        localStorage.removeItem("ppkn");
+        tampilLeaderboard();
+    }
+}
+
+startBtn.onclick=mulai;
+document.getElementById("reset-lb").onclick = resetLeaderboard; // Menghubungkan tombol reset baru
+tampilLeaderboard();
+</script>
+
+</body>
+</html>
